@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="ローカルの動画ファイルにニコニコ動画のコメント（JSON / XML）を重ねて再生し、コメント付き動画として書き出せるブラウザアプリ。">
+    <title>ニコ動コメントプレイヤー Web版</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <h1 class="title">ニコ動コメントプレイヤー <span class="badge">Web版</span></h1>
+        <p class="hint">Space: 再生 / ←→: シーク / M: 消音 / F11: 全画面 / ドラッグ＆ドロップ対応 / ネット接続不要</p>
+    </header>
+
+    <main id="player" class="player">
+        <div id="stage" class="stage">
+            <video id="video" playsinline preload="metadata"></video>
+            <canvas id="overlay"></canvas>
+            <div id="empty-hint" class="empty-hint">
+                <div class="empty-title">動画ファイルとコメントファイル（JSON / XML）を開いてください</div>
+                <div class="empty-sub">ここにドラッグ＆ドロップでも読み込めます（動画とコメントを一緒にドロップすると自動でペアになります）</div>
+            </div>
+        </div>
+
+        <section class="controls" aria-label="操作パネル">
+            <input type="range" id="seek" class="seek" min="0" max="0" value="0" step="1" aria-label="再生位置">
+
+            <div class="row">
+                <button id="btn-play" class="btn icon-btn" title="再生 / 一時停止 (Space)" aria-label="再生">▶</button>
+                <span id="lbl-time" class="time">00:00 / 00:00</span>
+
+                <button id="btn-open-video" class="btn" title="動画ファイルを開く (Ctrl+O)">動画を開く</button>
+                <button id="btn-open-comment" class="btn" title="コメントファイル(JSON/XML)を開く (Ctrl+J)">JSON/XMLを開く</button>
+                <button id="btn-export" class="btn primary" title="コメント付きで動画を書き出す（実時間キャプチャ）" disabled>書き出し</button>
+
+                <label class="chk" title="コメント表示の切替 (Ctrl+M)">
+                    <input type="checkbox" id="chk-comments" checked> コメント表示
+                </label>
+
+                <span class="sep" aria-hidden="true"></span>
+
+                <label for="volume" class="lbl">音量</label>
+                <input type="range" id="volume" class="volume" min="0" max="100" value="80" step="1" title="音量 (↑ / ↓)">
+                <button id="btn-mute" class="btn icon-btn" title="消音 (M)" aria-label="消音">🔊</button>
+
+                <span class="sep" aria-hidden="true"></span>
+
+                <label for="font-size" class="lbl">文字サイズ</label>
+                <span class="font-size-wrap">
+                    <input type="number" id="font-size" class="font-size" min="8" max="80" value="32" step="1" title="コメントの基準フォントサイズ">
+                    <span class="unit">px</span>
+                </span>
+
+                <label for="btn-speed" class="lbl">速度</label>
+                <button id="btn-speed" class="btn speed-btn" title="再生速度 (クリックで切替)">1x</button>
+
+                <button id="btn-full" class="btn icon-btn" title="全画面 (F11 / Escで戻す)" aria-label="全画面">⛶</button>
+            </div>
+
+            <div class="status-row">
+                <span id="lbl-status" class="status">「動画を開く」「JSON/XMLを開く」でファイルを選択（動画とコメントを一緒にドラッグ＆ドロップすると自動でペア読み込み）</span>
+            </div>
+        </section>
+    </main>
+
+    <input type="file" id="file-video" class="hidden-input" accept=".mp4,.webm,.mkv,.mov,.m4v,.avi,.flv,video/*">
+    <input type="file" id="file-comment" class="hidden-input" accept=".json,.xml,application/json,application/xml,text/xml">
+
+    <div id="export-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="export-title">
+        <div class="modal-card">
+            <h2 id="export-title" class="modal-title">書き出し中</h2>
+            <div class="progress" aria-hidden="true">
+                <div id="export-bar" class="progress-bar"></div>
+            </div>
+            <p id="export-text" class="export-text">準備中...</p>
+            <p class="modal-note">
+                動画を等速で再生しながら録画するため、動画と同じ長さの時間がかかります。<br>
+                書き出し中はタブを切り替えたり最小化したりしないでください。<br>
+                保存先はブラウザのダウンロード設定に従います。
+            </p>
+            <div class="modal-actions">
+                <button id="btn-export-cancel" class="btn">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/commands.js"></script>
+    <script src="js/parser.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/overlay.js"></script>
+    <script src="js/exporter.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
