@@ -366,7 +366,7 @@
             renderer.setComments(set.comments);
             dirty = true;
             if (set.warnings && set.warnings.length) {
-                showToast(set.warnings[0], false, 8000);
+                showToast(set.warnings[0], false, 12000);
             }
             updateStatus();
             updateExportButton();
